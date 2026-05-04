@@ -1,0 +1,93 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>タイマー & アラーム</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, sans-serif;
+      background: #1a1a2e;
+      color: #eee;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      min-height: 100vh;
+    }
+
+    .container {
+      text-align: center;
+      padding: 40px;
+    }
+
+    h1 {
+      font-size: 28px;
+      font-weight: 300;
+      color: #e0e0ff;
+      letter-spacing: 2px;
+      margin-bottom: 48px;
+    }
+
+    .cards {
+      display: flex;
+      gap: 24px;
+      justify-content: center;
+      flex-wrap: wrap;
+    }
+
+    a.card {
+      display: block;
+      width: 200px;
+      padding: 36px 24px;
+      background: #16213e;
+      border: 1px solid #333;
+      border-radius: 16px;
+      text-decoration: none;
+      color: #eee;
+      transition: border-color 0.2s, transform 0.15s;
+    }
+
+    a.card:hover {
+      border-color: #7b7bff;
+      transform: translateY(-4px);
+    }
+
+    .card-icon {
+      font-size: 48px;
+      margin-bottom: 16px;
+    }
+
+    .card-title {
+      font-size: 18px;
+      font-weight: 600;
+      color: #e0e0ff;
+      margin-bottom: 8px;
+    }
+
+    .card-desc {
+      font-size: 13px;
+      color: #888;
+      line-height: 1.5;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <h1>タイマー & アラーム</h1>
+    <div class="cards">
+      <a class="card" href="timer.html">
+        <div class="card-icon">⏱</div>
+        <div class="card-title">タイマー</div>
+        <div class="card-desc">分・秒を指定して<br>カウントダウン</div>
+      </a>
+      <a class="card" href="alarm.html">
+        <div class="card-icon">⏰</div>
+        <div class="card-title">アラーム</div>
+        <div class="card-desc">時刻を指定して<br>指定時間に通知</div>
+      </a>
+    </div>
+  </div>
+</body>
+</html>
