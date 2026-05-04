@@ -1,0 +1,203 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>タイマー</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, sans-serif;
+      background: #1a1a2e;
+      color: #eee;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      min-height: 100vh;
+    }
+
+    .container {
+      text-align: center;
+      padding: 40px;
+    }
+
+    .display {
+      font-size: 96px;
+      font-weight: 200;
+      letter-spacing: 4px;
+      font-variant-numeric: tabular-nums;
+      color: #e0e0ff;
+      margin-bottom: 40px;
+      transition: color 0.3s;
+    }
+
+    .display.alert {
+      color: #ff6b6b;
+      animation: pulse 1s infinite;
+    }
+
+    @keyframes pulse {
+      0%, 100% { opacity: 1; }
+      50% { opacity: 0.4; }
+    }
+
+    .input-row {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      margin-bottom: 36px;
+    }
+
+    .input-row input {
+      width: 72px;
+      padding: 10px 8px;
+      font-size: 24px;
+      text-align: center;
+      background: #16213e;
+      border: 1px solid #444;
+      border-radius: 8px;
+      color: #eee;
+      outline: none;
+    }
+
+    .input-row input:focus {
+      border-color: #7b7bff;
+    }
+
+    .input-row label {
+      font-size: 14px;
+      color: #888;
+    }
+
+    .buttons {
+      display: flex;
+      gap: 16px;
+      justify-content: center;
+    }
+
+    button {
+      padding: 14px 32px;
+      font-size: 16px;
+      border: none;
+      border-radius: 50px;
+      cursor: pointer;
+      font-weight: 600;
+      transition: transform 0.1s, opacity 0.2s;
+    }
+
+    button:active { transform: scale(0.96); }
+
+    #startBtn {
+      background: #7b7bff;
+      color: #fff;
+      min-width: 100px;
+    }
+
+    #startBtn:hover { background: #6060e0; }
+
+    #resetBtn {
+      background: #333;
+      color: #ccc;
+    }
+
+    #resetBtn:hover { background: #444; }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <div class="display" id="display">00:00</div>
+
+    <div class="input-row">
+      <input type="number" id="inputMin" min="0" max="99" value="1" placeholder="0">
+      <label>分</label>
+      <input type="number" id="inputSec" min="0" max="59" value="0" placeholder="0">
+      <label>秒</label>
+    </div>
+
+    <div class="buttons">
+      <button id="startBtn" onclick="toggleTimer()">スタート</button>
+      <button id="resetBtn" onclick="resetTimer()">リセット</button>
+    </div>
+  </div>
+
+  <audio id="beep" preload="auto"></audio>
+
+  <script>
+    let remaining = 0;
+    let interval = null;
+    let running = false;
+
+    const display = document.getElementById('display');
+    const startBtn = document.getElementById('startBtn');
+
+    function fmt(s) {
+      const m = Math.floor(s / 60);
+      const sec = s % 60;
+      return String(m).padStart(2, '0') + ':' + String(sec).padStart(2, '0');
+    }
+
+    function toggleTimer() {
+      if (running) {
+        clearInterval(interval);
+        running = false;
+        startBtn.textContent = 'スタート';
+        return;
+      }
+
+      if (!interval && remaining === 0) {
+        const m = parseInt(document.getElementById('inputMin').value) || 0;
+        const s = parseInt(document.getElementById('inputSec').value) || 0;
+        remaining = m * 60 + s;
+        if (remaining === 0) return;
+      }
+
+      running = true;
+      startBtn.textContent = '一時停止';
+      display.classList.remove('alert');
+
+      interval = setInterval(() => {
+        remaining--;
+        display.textContent = fmt(remaining);
+
+        if (remaining <= 0) {
+          clearInterval(interval);
+          interval = null;
+          running = false;
+          startBtn.textContent = 'スタート';
+          display.classList.add('alert');
+          playBeep();
+        }
+      }, 1000);
+
+      display.textContent = fmt(remaining);
+    }
+
+    function resetTimer() {
+      clearInterval(interval);
+      interval = null;
+      running = false;
+      remaining = 0;
+      startBtn.textContent = 'スタート';
+      display.classList.remove('alert');
+      display.textContent = '00:00';
+    }
+
+    function playBeep() {
+      const ctx = new (window.AudioContext || window.webkitAudioContext)();
+      [0, 0.3, 0.6].forEach(delay => {
+        const osc = ctx.createOscillator();
+        const gain = ctx.createGain();
+        osc.connect(gain);
+        gain.connect(ctx.destination);
+        osc.frequency.value = 880;
+        gain.gain.setValueAtTime(0.4, ctx.currentTime + delay);
+        gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + delay + 0.25);
+        osc.start(ctx.currentTime + delay);
+        osc.stop(ctx.currentTime + delay + 0.25);
+      });
+    }
+  </script>
+</body>
+</html>
